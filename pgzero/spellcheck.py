@@ -100,6 +100,8 @@ VALID_PARAMS = {
     'on_mouse_move': ['pos', 'buttons', 'rel'],
     'on_key_up': ['key', 'mod'],
     'on_key_down': ['unicode', 'key', 'mod'],
+    'on_text_input': ['text', 'text_input'],
+    'on_text_editing': ['text', 'text_input', 'start', 'length'],
     'draw': [],
     'on_music_end': [],
 }

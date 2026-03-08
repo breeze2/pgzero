@@ -100,6 +100,10 @@ class PGZeroGame:
         pygame.KEYUP: 'on_key_up',
         constants.MUSIC_END: 'on_music_end'
     }
+    if hasattr(pygame, 'TEXTINPUT'):
+        EVENT_HANDLERS[pygame.TEXTINPUT] = 'on_text_input'
+    if hasattr(pygame, 'TEXTEDITING'):
+        EVENT_HANDLERS[pygame.TEXTEDITING] = 'on_text_editing'
 
     def map_buttons(val):
         return {c for c, pressed in zip(constants.mouse, val) if pressed}
@@ -108,6 +112,9 @@ class PGZeroGame:
         'buttons': map_buttons,
         'button': constants.mouse,
         'key': constants.keys
+    }
+    EVENT_PARAM_ALIASES = {
+        'text_input': 'text',
     }
 
     def load_handlers(self):
@@ -143,7 +150,7 @@ class PGZeroGame:
 
         param_handlers = []
         for name in param_names:
-            getter = operator.attrgetter(name)
+            getter = operator.attrgetter(self.EVENT_PARAM_ALIASES.get(name, name))
             mapper = self.EVENT_PARAM_MAPPERS.get(name)
             param_handlers.append((name, make_getter(mapper, getter)))
 

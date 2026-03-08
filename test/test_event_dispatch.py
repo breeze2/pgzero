@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import Mock
+import pygame
 from pgzero.game import PGZeroGame
 from pgzero.constants import mouse
 
@@ -34,6 +35,40 @@ class EventDispatchTest(unittest.TestCase):
         h = self.game.prepare_handler(lambda button: presses.append(True))
         h(Event(button=7))  # Extended mouse button
         self.assertEqual(presses, [])
+
+    @unittest.skipUnless(hasattr(pygame, 'TEXTINPUT'), "pygame has no TEXTINPUT event")
+    def test_text_input_event_is_dispatched(self):
+        received = []
+        self.game.mod.on_text_input = lambda text: received.append(text)
+        self.game.load_handlers()
+
+        self.game.dispatch_event(Event(type=pygame.TEXTINPUT, text='你'))
+
+        self.assertEqual(received, ['你'])
+
+    @unittest.skipUnless(hasattr(pygame, 'TEXTINPUT'), "pygame has no TEXTINPUT event")
+    def test_text_input_alias_is_dispatched(self):
+        received = []
+        self.game.mod.on_text_input = lambda text_input: received.append(text_input)
+        self.game.load_handlers()
+
+        self.game.dispatch_event(Event(type=pygame.TEXTINPUT, text='你'))
+
+        self.assertEqual(received, ['你'])
+
+    @unittest.skipUnless(hasattr(pygame, 'TEXTEDITING'), "pygame has no TEXTEDITING event")
+    def test_text_editing_event_is_dispatched(self):
+        received = []
+        self.game.mod.on_text_editing = (
+            lambda text, start, length: received.append((text, start, length))
+        )
+        self.game.load_handlers()
+
+        self.game.dispatch_event(
+            Event(type=pygame.TEXTEDITING, text='ni', start=0, length=2)
+        )
+
+        self.assertEqual(received, [('ni', 0, 2)])
 
 
 if __name__ == '__main__':
